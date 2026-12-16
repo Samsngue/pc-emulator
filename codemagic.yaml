@@ -9,8 +9,10 @@ workflows:
       events:
         - push
       branch_patterns:
-        - include: "main"
-        - include: "master"
+        - pattern: main
+          include: true
+        - pattern: master
+          include: true
     scripts:
       - name: Install Node.js dependencies
         script: |
