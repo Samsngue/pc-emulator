@@ -1,0 +1,66 @@
+workflows:
+  ios-unsigned:
+    name: PC Emulator iOS (IPA non signee)
+    max_build_duration: 120
+    instance_type: mac_mini_m2
+    environment:
+      xcode: latest
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: porthole-source
+          include: true
+    scripts:
+      - name: Installer XcodeGen
+        script: |
+          command -v xcodegen >/dev/null || brew install xcodegen
+      - name: Telecharger et verifier le moteur iOS
+        script: |
+          set -euo pipefail
+          read -r expected_sha pack_name < docs/ENGINE_PACK.sha256
+          pack_url="https://github.com/tylerkaska112/PortHole/releases/download/engine-f8ceca8-r0/${pack_name}"
+          curl -fL "$pack_url" -o "$pack_name"
+          echo "$expected_sha  $pack_name" | shasum -a 256 -c -
+          tar -xzf "$pack_name" -C app RuntimeStage DaveStage
+          mkdir -p vendor/Madeira
+          headers_dir="$(mktemp -d)"
+          tar -xzf "$pack_name" -C "$headers_dir" engine-headers
+          cp -R "$headers_dir/engine-headers/." vendor/Madeira/
+      - name: Preparer StikJIT
+        script: python3 tools/prepare_stikjit.py
+      - name: Configurer l’identifiant de PC Emulator
+        script: |
+          cat > app/Config/Local.xcconfig <<'EOF'
+          PORTHOLE_BUNDLE_ID = com.pcemu.emulator
+          PORTHOLE_KEYCHAIN_SERVICE = com.pcemu.emulator.secrets
+          PORTHOLE_STORAGE_FOLDER = PC Emulateur
+          PORTHOLE_HUB_URL =
+          PORTHOLE_SOURCE_URL =
+          PORTHOLE_HUB_APP_ID = pc-emulator
+          PORTHOLE_RELEASE_KEY =
+          EOF
+      - name: Generer le projet Xcode
+        script: cd app && xcodegen generate
+      - name: Compiler sans signature
+        script: |
+          set -o pipefail
+          xcodebuild build \
+            -project app/Porthole.xcodeproj \
+            -scheme Porthole \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/DD \
+            CODE_SIGNING_ALLOWED=NO
+      - name: Creer l’IPA non signee
+        script: |
+          mkdir -p dist
+          version="$(sed -n 's/^ *MARKETING_VERSION: *\([0-9.]*\).*/\1/p' app/project.yml | head -1)"
+          build="$(sed -n 's/^ *CURRENT_PROJECT_VERSION: *\([0-9]*\).*/\1/p' app/project.yml | head -1)"
+          tools/package_app.sh \
+            "build/DD/Build/Products/Release-iphoneos/Porthole.app" \
+            "dist/PC-Emulator-${version}-${build}-unsigned.ipa"
+          tools/audit_ipa.sh "dist/PC-Emulator-${version}-${build}-unsigned.ipa"
+    artifacts:
+      - dist/*.ipa
+      - /tmp/xcodebuild_logs/*.log

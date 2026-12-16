@@ -2,6 +2,16 @@
 
 Ce dossier contient le code source officiel de Porthole (GPL-3.0), utilisé comme base pour faire tourner des jeux Windows localement sur iPhone. Les sous-modules du moteur sont inclus. Les paramètres locaux définissent le bundle ID `com.pcemu.emulator`.
 
+## Générer une IPA non signée avec Codemagic
+
+Le workflow [`codemagic.yaml`](codemagic.yaml) télécharge le moteur précompilé publié par le projet source, vérifie son SHA-256, prépare StikJIT, compile l’application sur un Mac et empaquette une IPA non signée. Il n’a besoin d’aucun certificat Apple.
+
+1. Publie `codemagic.yaml` sur la branche `porthole-source` de GitHub.
+2. Dans Codemagic, connecte le dépôt `Samsngue/pc-emulator` et sélectionne le workflow `ios-unsigned`.
+3. Lance le build. Télécharge `PC-Emulator-...-unsigned.ipa` dans les artefacts du build terminé.
+
+Cette IPA n’est pas installable telle quelle sur iPhone : il faudra la signer avec un outil de sideload et un certificat adapté. Le build Codemagic produit uniquement le fichier non signé.
+
 ## Générer et compiler le projet Xcode
 
 La compilation iOS doit être faite sur un Mac avec Xcode et XcodeGen. Le fichier `app/project.yml` est la définition XcodeGen ; le projet `.xcodeproj` est généré sur le Mac.
