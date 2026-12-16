@@ -4,7 +4,7 @@ Ce dossier contient le code source officiel de Porthole (GPL-3.0), utilisé comm
 
 ## Générer une IPA non signée avec Codemagic
 
-Le workflow [`codemagic.yaml`](codemagic.yaml) télécharge le moteur précompilé publié par le projet source, vérifie son SHA-256, prépare StikJIT, compile l’application sur un Mac et empaquette une IPA non signée. Il n’a besoin d’aucun certificat Apple.
+Le workflow [`codemagic.yaml`](codemagic.yaml) télécharge le moteur précompilé publié par le projet source, vérifie son SHA-256, prépare StikJIT, compile l’application sur un Mac et empaquette une IPA non signée. Il n’a besoin d’aucun certificat Apple. L’audit utilise le mode privé car le bundle ID de cette version est personnalisé (`com.pcemu.emulator`).
 
 1. Publie `codemagic.yaml` sur la branche `porthole-source` de GitHub.
 2. Dans Codemagic, connecte le dépôt `Samsngue/pc-emulator` et sélectionne le workflow `ios-unsigned`.

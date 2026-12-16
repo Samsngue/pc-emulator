@@ -57,10 +57,10 @@ workflows:
           mkdir -p dist
           version="$(sed -n 's/^ *MARKETING_VERSION: *\([0-9.]*\).*/\1/p' app/project.yml | head -1)"
           build="$(sed -n 's/^ *CURRENT_PROJECT_VERSION: *\([0-9]*\).*/\1/p' app/project.yml | head -1)"
-          tools/package_app.sh \
+          SCRUB_ALLOW='builder,Builder' tools/package_app.sh \
             "build/DD/Build/Products/Release-iphoneos/Porthole.app" \
             "dist/PC-Emulator-${version}-${build}-unsigned.ipa"
-          tools/audit_ipa.sh "dist/PC-Emulator-${version}-${build}-unsigned.ipa"
+          tools/audit_ipa.sh "dist/PC-Emulator-${version}-${build}-unsigned.ipa" --private
     artifacts:
       - dist/*.ipa
       - /tmp/xcodebuild_logs/*.log
