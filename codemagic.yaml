@@ -5,17 +5,12 @@ workflows:
     max_build_duration: 120
     environment:
       xcode: latest
-    vars:
-      APP_ID: "com.pcemu.emulator"
-      APP_NAME: "PC Emulateur"
-      BUILD_CONFIGURATION: "Release"
     triggering:
       events:
         - push
       branch_patterns:
-        - include:
-            - main
-            - master
+        - include: "main"
+        - include: "master"
     scripts:
       - name: Install Node.js dependencies
         script: |
@@ -29,19 +24,11 @@ workflows:
       - name: Build iOS app
         script: |
           cd ios/App
-          xcodebuild -workspace App.xcworkspace \
-            -scheme App \
-            -configuration $BUILD_CONFIGURATION \
-            -sdk iphoneos \
-            -archivePath build/App.xcarchive \
-            archive
+          xcodebuild -workspace App.xcworkspace -scheme App -configuration Release -sdk iphoneos -archivePath build/App.xcarchive archive
       - name: Export IPA
         script: |
           cd ios/App
-          xcodebuild -exportArchive \
-            -archivePath build/App.xcarchive \
-            -exportPath build \
-            -exportOptionsPlist exportOptions.plist
+          xcodebuild -exportArchive -archivePath build/App.xcarchive -exportPath build -exportOptionsPlist exportOptions.plist
     artifacts:
       - ios/App/build/**/*.ipa
       - ./build/**/*.ipa
